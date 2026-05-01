@@ -531,15 +531,20 @@ Read `references/phases.md § Refresh Mode` for the full procedure.
 
 ## Scaling rules
 
-Adapt strategy based on codebase size:
+Adapt **Phase 2 batching** based on total codebase size. Module **count**
+is not a target — it emerges from the codebase's actual structure (see
+`agents/module-mapper.md § Step 3` — parallel-sibling enumeration). A
+500-file Go service with 4 bounded contexts has 4 modules; a 500-file
+React app with 30 feature folders has 30. The batching keeps Phase 2
+cost bounded regardless.
 
-| Codebase size | Modules | Phase 2 strategy | Notes |
-|--------------|---------|-------------------|-------|
-| Small (<100 files) | 1-3 | Sequential, all at once | Full exploration, no batching needed |
-| Medium (100-500) | 3-8 | Parallel, all at once | Launch all explorers in the same turn |
-| Large (500-2000) | 8-15 | Batch in groups of 3-5 | Interleave batches with early synthesis |
-| Very large (2000+) | 15-30 | Batch in groups of 5-8 | DDD monorepos can easily reach 20-30 modules; scan 6-8 levels deep |
-| Massive (5000+) | 30+ | Top 30 by importance, skim rest | Ask user to prioritize; batch in groups of 8-10 |
+| Codebase size | Phase 2 strategy | Notes |
+|--------------|-------------------|-------|
+| Small (<100 files) | Sequential, all at once | Typically 1-5 modules; no batching needed |
+| Medium (100-500) | Parallel, all at once | Typically 3-15 modules; launch all explorers in the same turn |
+| Large (500-2000) | Batch in groups of 3-5 | Module count varies widely (5-30+) by codebase shape; interleave batches with early synthesis |
+| Very large (2000+) | Batch in groups of 5-8 | DDD monorepos and feature-heavy SPAs can reach 30+ modules; scan 6-8 levels deep |
+| Massive (5000+) | Top 30 by importance, skim rest | Ask user to prioritize; batch in groups of 8-10 |
 
 Additional tips:
 - Existing CLAUDE.md or ARCHITECTURE.md: read first, shortcut discovery
