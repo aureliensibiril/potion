@@ -602,12 +602,35 @@ install or distribute.
    - agents/reviewer.md — review agent
    - Custom additions based on exploration findings
 
+   **After the "what to generate" answer, ask the adversarial gate** —
+   it is a separate question because it needs a clear opt-in (it assumes
+   the end user has the Codex CLI installed and an active `codex login`
+   (ChatGPT Plus/Pro) or `OPENAI_API_KEY` on their machine):
+
+   ```
+   AskUserQuestion({
+     questions: [{
+       question: "Wire in adversarial 'second-opinion' review powered by Codex MCP?",
+       header: "Adversarial",
+       multiSelect: false,
+       options: [
+         { label: "No (Recommended)", description: "Standard review pack only. You can re-run the generator later to add this." },
+         { label: "Yes", description: "Generate a potion-adversarial-reviewer agent that calls OpenAI Codex via MCP for cross-model critique. Opt-in per invocation. Requires Codex CLI + ChatGPT/OPENAI_API_KEY on the user's machine." }
+       ]
+     }]
+   })
+   ```
+
+   Store the user's choice in `state.json.user_choices.adversarial_review`
+   (boolean). Default if skipped: `false`.
+
 2. **Delegate to skill-writer agent:**
 
    ```
    Use the skill-writer agent.
 
    Generate the following outputs: {selected_outputs}
+   Adversarial review wiring: {true|false}
 
    Source materials:
    - Guidelines: {workspace}/phase3-guidelines.md
@@ -619,6 +642,15 @@ install or distribute.
    Write all outputs to {workspace}/phase4-output/
 
    Follow the structure defined in references/output-schemas.md § Skill Pack.
+
+   When `Adversarial review wiring` is true, also generate
+   `agents/reviewers/adversarial-reviewer.md` from
+   `${CLAUDE_SKILL_DIR}/assets/templates/reviewers/adversarial-reviewer.md`,
+   render `review-skill.md` / `master-review-skill.md` /
+   `readme-plugin.md` / `test-prompts.md` with `adversarial_mode = true`,
+   and include `potion-adversarial-reviewer` in the `reviewer_agents`
+   list. See agents/skill-writer.md § Adversarial review wiring for the
+   full contract.
    ```
 
    **If `delivery_mode` is `"plugin"`**, append to the skill-writer prompt:

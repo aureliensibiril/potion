@@ -3,7 +3,10 @@
 {{/unless}}description: >
   Reviews code for {{project_name}} across multiple language stacks. Determines
   which stacks are in the diff, passes stack context to topic reviewers, and
-  aggregates findings. Use when someone asks to "review", "check", or "audit" code.
+  aggregates findings. Use when someone asks to "review", "check", or "audit" code.{{#if adversarial_mode}}
+  Also triggers for "second opinion", "adversarial review", "cross-model review",
+  "have Codex check this", or "GPT review" — these activate an additional pass
+  through OpenAI Codex via the local Codex MCP server.{{/if}}
 allowed-tools: Read, Glob, Grep, Agent
 model: opus
 effort: high
@@ -57,6 +60,30 @@ Review these files using {stack_name} guidelines:
 - Conventions: {stack_guidelines_path}/conventions.md
 - Testing: {stack_guidelines_path}/testing.md
 ```
+
+{{#if adversarial_mode}}
+### Adversarial second-opinion (opt-in, any change size)
+When the user uses any of the adversarial trigger phrases above ("second
+opinion", "adversarial review", "cross-model review", "have Codex check
+this", "GPT review"), additionally dispatch `potion-adversarial-reviewer`
+**once with the full diff and the shared guidelines path**
+(`{{shared_guidelines_path}}`) — not once per stack. The goal is fresh
+cross-cutting critique from a different model, not stack-specific depth
+(the stack-aware specialists already provide that).
+
+The adversarial reviewer forwards the diff to OpenAI Codex via the local
+Codex MCP server and returns Codex's findings tagged with
+`category: "adversarial"` so they remain attributable in the merged report.
+
+**Default behaviour without those phrases: do not dispatch the adversarial
+reviewer**, even though it is available. Codex calls are slow and dual-billed
+— they should only fire when the user explicitly opts in.
+
+If the adversarial reviewer reports a `(setup)` finding, surface it
+prominently — it means the end user has not installed the Codex MCP server
+locally, and the standard reviewers' findings are the only output for this
+run.
+{{/if}}
 
 ## Topic reviewer dispatch with stack context
 

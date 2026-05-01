@@ -15,6 +15,8 @@
 | Agent | `potion-planner` | Design implementation plans for complex features |
 | Agent | `potion-implementer` | Implementation following project patterns |
 | Agent | `potion-reviewer` | Code review (read-only) |
+{{#if adversarial_mode}}| Agent | `potion-adversarial-reviewer` | Cross-model second-opinion review via OpenAI Codex (opt-in, requires Codex MCP) |
+{{/if}}
 
 ## Activation
 
@@ -45,6 +47,39 @@ claude --plugin-dir ./potion
 /potion:review Review my changes to the payment flow
 /potion:review Check the new migration for issues
 ```
+{{#if adversarial_mode}}
+
+## Optional: adversarial second-opinion review
+
+This pack includes a `potion-adversarial-reviewer` agent that forwards the
+diff under review to **OpenAI Codex** via its local MCP server, so a
+different model can critique what Claude just produced. It only fires when
+you explicitly ask for it.
+
+**One-time setup** (per machine, not per project):
+
+```bash
+# 1. Install the OpenAI Codex CLI (see openai/codex on GitHub).
+# 2. Authenticate — either with your ChatGPT Plus/Pro account:
+codex login
+#    or by exporting an API key:
+export OPENAI_API_KEY=sk-...
+# 3. Register the Codex MCP server with Claude Code:
+claude mcp add --scope user --transport stdio codex -- codex mcp-server
+```
+
+**Trigger phrases** (any of these activates the adversarial pass):
+
+```
+/potion:review give me a second opinion on these changes
+/potion:review adversarial review of the new auth middleware
+/potion:review have Codex check this migration
+/potion:review cross-model review of the billing refactor
+```
+
+If Codex MCP is not installed when the agent fires, it returns a single
+finding with the install instructions instead of erroring.
+{{/if}}
 
 ## Guidelines
 

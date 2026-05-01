@@ -512,7 +512,7 @@ Each specialized reviewer sub-agent returns findings in this format:
   "findings": [
     {
       "severity": "blocker | suggestion",
-      "category": "architecture | pattern | style | security | testing | duplication",
+      "category": "architecture | pattern | style | security | testing | duplication | adversarial",
       "file": "string — relative path",
       "line": "number | null",
       "issue": "string — what's wrong",

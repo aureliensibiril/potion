@@ -270,6 +270,36 @@ When rendering multi-stack templates, populate these variables per stack:
 - `{{stack_file_placement}}` — file placement rules from this stack
 - `{{stack_pitfalls}}` — pitfalls from this stack's pitfalls.md
 
+### Adversarial review wiring (`adversarial_review` parameter)
+
+The orchestrator passes `adversarial_review: true | false` (default false)
+in the Phase 4 delegation prompt, captured via a Phase 4 user gate.
+
+When `adversarial_review` is **true**:
+1. Render `review-skill.md`, `master-review-skill.md`,
+   `readme-plugin.md`, and `test-prompts.md` with the Handlebars variable
+   `{{adversarial_mode}} = true`. The `{{#if adversarial_mode}}` blocks in
+   those templates produce sections describing the adversarial trigger
+   phrases, the dispatch rule, and the Codex MCP install line.
+2. **Always generate** `agents/reviewers/adversarial-reviewer.md` from
+   `${CLAUDE_SKILL_DIR}/assets/templates/reviewers/adversarial-reviewer.md`,
+   regardless of project size — adversarial review is not a function of
+   module count, and the user explicitly opted in.
+3. Include `potion-adversarial-reviewer` in the `reviewer_agents` list
+   passed to the review skill templates so it appears in the "Available
+   sub-agents" enumeration.
+
+When `adversarial_review` is **false** (default):
+- Render the templates with `{{adversarial_mode}} = false`. The
+  `{{#if adversarial_mode}}` blocks emit nothing.
+- Do not generate `adversarial-reviewer.md`.
+- Do not add `potion-adversarial-reviewer` to `reviewer_agents`.
+
+The adversarial reviewer's `tools:` list contains
+`mcp__codex__codex` — this is intentional and required. Do not strip it
+during rendering, and do not add `mcp__codex__codex-reply` (multi-turn is
+broken upstream — openai/codex#8388).
+
 ### Ask skill in multi-stack mode
 
 The ask skill uses the standard `ask-skill.md` template but with additional
@@ -359,8 +389,15 @@ Generate specialized reviewer sub-agents based on project size:
 - **4-7 modules:** generate 3 core: `architecture-reviewer.md`, `pattern-reviewer.md`, `test-reviewer.md`
 - **8+ modules:** generate all 6: architecture, pattern, style, security, test, duplication
 
+Plus, **independent of project size**, generate
+`adversarial-reviewer.md` if and only if the orchestrator passed
+`adversarial_review: true` (see § Adversarial review wiring above). This
+agent is the only reviewer with access to an MCP tool and is opt-in per
+invocation, not per generation.
+
 Use templates in `${CLAUDE_SKILL_DIR}/assets/templates/reviewers/`. Each sub-agent:
-- Tools: Read, Glob, Grep only (NO Write/Edit)
+- Tools: Read, Glob, Grep only (NO Write/Edit). The adversarial reviewer
+  also gets `mcp__codex__codex` — and only that one MCP tool.
 - Model: sonnet
 - maxTurns: 10
 - Reads ONLY its relevant guideline topic file (multi-file) or relevant section (single-file)

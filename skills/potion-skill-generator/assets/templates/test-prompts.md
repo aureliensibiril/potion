@@ -159,6 +159,50 @@
 - Provides actionable fix suggestions
 
 ---
+{{#if adversarial_mode}}
+
+## Adversarial reviewer agent (`potion-adversarial-reviewer`)
+
+### Prompt 1: Second-opinion via the review skill
+**Prompt:** "/potion-review give me a second opinion on the last commit"
+**Expected:** `potion-review` triggers and dispatches `potion-adversarial-reviewer`
+in parallel with the standard reviewers.
+**Assertions:**
+- The adversarial reviewer is dispatched (visible in tool-use trace)
+- It makes exactly one `mcp__codex__codex` call (no `codex-reply`)
+- Its output uses `category: "adversarial"`
+- The merged report attributes Codex findings separately from Claude findings
+
+### Prompt 2: Direct adversarial dispatch
+**Prompt:** "Have Codex check the new {{reviewer_prompt_1}}"
+**Expected:** The review skill recognises the trigger phrase and routes to
+the adversarial reviewer.
+**Assertions:**
+- The adversarial reviewer is dispatched
+- The Codex prompt explicitly enumerates failure classes (auth, data loss,
+  rollback, race conditions, degraded deps, version skew, observability)
+- Codex's response ends with `VERDICT: APPROVED` or `VERDICT: REVISE`
+
+### Prompt 3: Negative — no adversarial trigger
+**Prompt:** "/potion-review review the last commit"
+**Expected:** Standard review only — no Codex call.
+**Assertions:**
+- `potion-adversarial-reviewer` is NOT dispatched
+- No `mcp__codex__*` tool calls in the trace
+
+### Prompt 4: Pre-flight degradation
+**Prompt:** "/potion-review give me a second opinion" — when the Codex MCP
+server has not been registered.
+**Expected:** Adversarial reviewer dispatched, returns one finding with
+install instructions instead of erroring.
+**Assertions:**
+- A single finding is returned with `severity: "blocker"` and
+  `file: "(setup)"`
+- The fix message contains
+  `claude mcp add --scope user --transport stdio codex -- codex mcp-server`
+
+---
+{{/if}}
 
 ## Description trigger tests
 

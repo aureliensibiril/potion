@@ -250,9 +250,11 @@ on success, or `"failed"` with error. Always update `updated_at`.
 
 ### Phase 4: Skill Pack Generation
 
-Ask the user which outputs to generate (default: all). Delegate to the
-**skill-writer** agent. Read `references/phases.md § Phase 4` for generation
-details.
+Ask the user which outputs to generate (default: all). Then ask whether to
+wire in the Codex MCP adversarial reviewer (see Phase 4 adversarial gate
+below; default No). Delegate to the **skill-writer** agent, passing the
+`adversarial_review` flag. Read `references/phases.md § Phase 4` for
+generation details.
 
 Update `state.json`: set `phases.4.status` to `"in_progress"` at start, `"completed"`
 on success, or `"failed"` with error. Always update `updated_at`.
@@ -455,6 +457,24 @@ AskUserQuestion({
   }]
 })
 ```
+
+**Phase 4 adversarial gate** (fires after the "what to generate" question
+in step 1 of phases.md § Phase 4, before delegation to skill-writer):
+```
+AskUserQuestion({
+  questions: [{
+    question: "Wire in adversarial 'second-opinion' review powered by Codex MCP?",
+    header: "Adversarial",
+    multiSelect: false,
+    options: [
+      { label: "No (Recommended)", description: "Standard review pack only. You can re-run the generator later to add this." },
+      { label: "Yes", description: "Generate a potion-adversarial-reviewer agent that calls OpenAI Codex via MCP for cross-model critique. Opt-in per invocation. Requires Codex CLI + ChatGPT/OPENAI_API_KEY on the user's machine." }
+    ]
+  }]
+})
+```
+
+Pass the user's choice to skill-writer as `adversarial_review: true|false`.
 
 **Phase 4 → 5 gate:**
 ```
