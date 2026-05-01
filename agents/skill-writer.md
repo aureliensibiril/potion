@@ -11,7 +11,6 @@ description: >
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: opus
 effort: high
-maxTurns: 120
 ---
 
 # Skill Writer
