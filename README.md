@@ -114,10 +114,10 @@ review.
 
 **Phase 3 — Synthesize.** The pattern-synthesizer cross-references all
 profiles, documentation, and review patterns into guidelines. For single-stack
-projects, this is one unified document. For multi-stack monorepos, a shared
-synthesizer extracts cross-cutting conventions first, then per-stack
-synthesizers run in parallel — each producing guidelines scoped to its
-language.
+projects, this is one unified document, or a directory of topic files for
+larger codebases. For multi-stack monorepos, a shared synthesizer extracts
+cross-cutting conventions first, then per-stack synthesizers run in parallel —
+each producing guidelines scoped to its language.
 
 **Phase 4 — Generate.** The skill-writer produces the final skill pack
 from templates grounded in your guidelines. For multi-stack projects, this
@@ -167,7 +167,7 @@ The plugin itself is a pipeline of specialized agents:
 - **challenger** — Devil's advocate. Argues against each finding, searching for counterexamples and assessing blast radius. Renders accept/reject/modify verdicts.
 - **learnings-writer** — Stages accepted findings in `.claude/learnings.md` and merges approved items into guidelines.
 
-Templates for all generated outputs live in
+Templates for the generated outputs live in
 `skills/potion-skill-generator/assets/templates/` and
 `skills/potion-learn/assets/templates/`. JSON contracts for agent I/O live in
 `skills/potion-skill-generator/references/` and `skills/potion-learn/references/`.
