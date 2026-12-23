@@ -104,12 +104,13 @@ correct, and resume at any point.
 **Phase 1 — Discover.** The module-mapper agent scans your codebase structure
 and produces a module map. You validate the boundaries before moving on.
 
-**Phase 2 — Explore.** One module-explorer agent per module, all running in
-parallel, each producing a detailed profile of patterns, conventions, and
-pitfalls. Simultaneously, a doc-scanner finds existing documentation (CLAUDE.md,
-Cursor rules, ADRs, config files) and a pr-review-miner extracts tribal
-knowledge from your merged PR comments — filtering out bot noise to surface
-what your team actually enforces during review.
+**Phase 2 — Explore.** One module-explorer agent per module, running in
+parallel (in batches for large codebases), each producing a detailed profile
+of patterns, conventions, and pitfalls. Simultaneously, a doc-scanner finds
+existing documentation (CLAUDE.md, Cursor rules, ADRs, config files) and a
+pr-review-miner extracts tribal knowledge from your merged PR comments —
+filtering out bot noise to surface what your team actually enforces during
+review.
 
 **Phase 3 — Synthesize.** The pattern-synthesizer cross-references all
 profiles, documentation, and review patterns into guidelines. For single-stack
