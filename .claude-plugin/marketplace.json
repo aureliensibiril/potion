@@ -11,10 +11,9 @@
       "name": "potion-skill-generator",
       "source": {
         "source": "url",
-        "url": "git@github.com:aureliensibiril/potion.git"
+        "url": "https://github.com/aureliensibiril/potion.git"
       },
       "description": "Analyzes any codebase and generates a tailored skill pack — coding skills, review agents, Q&A agents, and a shared guidelines document — then keeps them evolving through continuous learning.",
-      "version": "2.5.0",
       "keywords": ["codebase-analysis", "skill-generation", "onboarding", "code-review"]
     }
   ]

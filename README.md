@@ -42,19 +42,21 @@ conventions, so Python patterns never leak into TypeScript skills.
 ```bash
 /plugin marketplace add aureliensibiril/potion
 
-/plugin install potion-skill-generator@aureliensibiril-potion
+/plugin install potion-skill-generator@potion
 ```
 
 ### Manual (project-local)
 
 ```bash
-git clone https://github.com/aureliensibiril/potion.git .claude/plugins/potion-skill-generator
+git clone https://github.com/aureliensibiril/potion.git .claude/skills/potion-skill-generator
 ```
+
+Claude Code loads it once you trust the project folder.
 
 ### Manual (global)
 
 ```bash
-git clone https://github.com/aureliensibiril/potion.git ~/.claude/plugins/potion-skill-generator
+git clone https://github.com/aureliensibiril/potion.git ~/.claude/skills/potion-skill-generator
 ```
 
 ## Usage
@@ -62,7 +64,7 @@ git clone https://github.com/aureliensibiril/potion.git ~/.claude/plugins/potion
 The simplest way to run it:
 
 ```
-/potion-skill-generator
+/potion-skill-generator:potion-skill-generator
 ```
 
 Or tell Claude what you want in natural language:
@@ -85,9 +87,9 @@ Once you have a skill pack, guidelines don't have to stay static. Potion Learn
 feeds new knowledge back into your guidelines from three sources:
 
 ```
-/potion-learn --pr 142           # Learn from a PR's review comments
-/potion-learn --text "Always validate webhook signatures before processing"
-/potion-learn --drift-only       # Check if guidelines still match the codebase
+/potion-skill-generator:potion-learn --pr 142           # Learn from a PR's review comments
+/potion-skill-generator:potion-learn --text "Always validate webhook signatures before processing"
+/potion-skill-generator:potion-learn --drift-only       # Check if guidelines still match the codebase
 ```
 
 Every finding goes through a devil's advocate challenge before being accepted.
@@ -102,19 +104,20 @@ correct, and resume at any point.
 **Phase 1 — Discover.** The module-mapper agent scans your codebase structure
 and produces a module map. You validate the boundaries before moving on.
 
-**Phase 2 — Explore.** One module-explorer agent per module, all running in
-parallel, each producing a detailed profile of patterns, conventions, and
-pitfalls. Simultaneously, a doc-scanner finds existing documentation (CLAUDE.md,
-Cursor rules, ADRs, config files) and a pr-review-miner extracts tribal
-knowledge from your merged PR comments — filtering out bot noise to surface
-what your team actually enforces during review.
+**Phase 2 — Explore.** One module-explorer agent per module, running in
+parallel (in batches for large codebases), each producing a detailed profile
+of patterns, conventions, and pitfalls. Simultaneously, a doc-scanner finds
+existing documentation (CLAUDE.md, Cursor rules, ADRs, config files) and a
+pr-review-miner extracts tribal knowledge from your merged PR comments —
+filtering out bot noise to surface what your team actually enforces during
+review.
 
 **Phase 3 — Synthesize.** The pattern-synthesizer cross-references all
 profiles, documentation, and review patterns into guidelines. For single-stack
-projects, this is one unified document. For multi-stack monorepos, a shared
-synthesizer extracts cross-cutting conventions first, then per-stack
-synthesizers run in parallel — each producing guidelines scoped to its
-language.
+projects, this is one unified document, or a directory of topic files for
+larger codebases. For multi-stack monorepos, a shared synthesizer extracts
+cross-cutting conventions first, then per-stack synthesizers run in parallel —
+each producing guidelines scoped to its language.
 
 **Phase 4 — Generate.** The skill-writer produces the final skill pack
 from templates grounded in your guidelines. For multi-stack projects, this
@@ -164,10 +167,13 @@ The plugin itself is a pipeline of specialized agents:
 - **challenger** — Devil's advocate. Argues against each finding, searching for counterexamples and assessing blast radius. Renders accept/reject/modify verdicts.
 - **learnings-writer** — Stages accepted findings in `.claude/learnings.md` and merges approved items into guidelines.
 
-Templates for all generated outputs live in `assets/templates/`. JSON contracts
-for agent I/O live in `references/` directories. Phase instructions live in
-`references/phases.md`. The orchestrators (`SKILL.md` files) route to these on
-demand — agents only load what they need.
+Templates for the generated outputs live in
+`skills/potion-skill-generator/assets/templates/` and
+`skills/potion-learn/assets/templates/`. JSON contracts for agent I/O live in
+`skills/potion-skill-generator/references/` and `skills/potion-learn/references/`.
+Phase instructions live in `skills/potion-skill-generator/references/phases.md`.
+The orchestrators (`SKILL.md` files) route to these on demand — agents only
+load what they need.
 
 ## Philosophy
 
