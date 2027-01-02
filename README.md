@@ -167,10 +167,13 @@ The plugin itself is a pipeline of specialized agents:
 - **challenger** — Devil's advocate. Argues against each finding, searching for counterexamples and assessing blast radius. Renders accept/reject/modify verdicts.
 - **learnings-writer** — Stages accepted findings in `.claude/learnings.md` and merges approved items into guidelines.
 
-Templates for all generated outputs live in `assets/templates/`. JSON contracts
-for agent I/O live in `references/` directories. Phase instructions live in
-`references/phases.md`. The orchestrators (`SKILL.md` files) route to these on
-demand — agents only load what they need.
+Templates for the generated outputs live in
+`skills/potion-skill-generator/assets/templates/` and
+`skills/potion-learn/assets/templates/`. JSON contracts for agent I/O live in
+`skills/potion-skill-generator/references/` and `skills/potion-learn/references/`.
+Phase instructions live in `skills/potion-skill-generator/references/phases.md`.
+The orchestrators (`SKILL.md` files) route to these on demand — agents only
+load what they need.
 
 ## Philosophy
 
