@@ -64,7 +64,7 @@ git clone https://github.com/aureliensibiril/potion.git ~/.claude/skills/potion-
 The simplest way to run it:
 
 ```
-/potion-skill-generator
+/potion-skill-generator:potion-skill-generator
 ```
 
 Or tell Claude what you want in natural language:
@@ -87,9 +87,9 @@ Once you have a skill pack, guidelines don't have to stay static. Potion Learn
 feeds new knowledge back into your guidelines from three sources:
 
 ```
-/potion-learn --pr 142           # Learn from a PR's review comments
-/potion-learn --text "Always validate webhook signatures before processing"
-/potion-learn --drift-only       # Check if guidelines still match the codebase
+/potion-skill-generator:potion-learn --pr 142           # Learn from a PR's review comments
+/potion-skill-generator:potion-learn --text "Always validate webhook signatures before processing"
+/potion-skill-generator:potion-learn --drift-only       # Check if guidelines still match the codebase
 ```
 
 Every finding goes through a devil's advocate challenge before being accepted.
