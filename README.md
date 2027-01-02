@@ -48,13 +48,15 @@ conventions, so Python patterns never leak into TypeScript skills.
 ### Manual (project-local)
 
 ```bash
-git clone https://github.com/aureliensibiril/potion.git .claude/plugins/potion-skill-generator
+git clone https://github.com/aureliensibiril/potion.git .claude/skills/potion-skill-generator
 ```
+
+Claude Code loads it once you trust the project folder.
 
 ### Manual (global)
 
 ```bash
-git clone https://github.com/aureliensibiril/potion.git ~/.claude/plugins/potion-skill-generator
+git clone https://github.com/aureliensibiril/potion.git ~/.claude/skills/potion-skill-generator
 ```
 
 ## Usage
