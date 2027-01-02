@@ -42,7 +42,7 @@ conventions, so Python patterns never leak into TypeScript skills.
 ```bash
 /plugin marketplace add aureliensibiril/potion
 
-/plugin install potion-skill-generator@aureliensibiril-potion
+/plugin install potion-skill-generator@potion
 ```
 
 ### Manual (project-local)
